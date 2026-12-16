@@ -1,0 +1,37 @@
+# 推送 v 開頭的標籤時，測試、建置並建立 GitHub Release；說明文字取自標籤的訊息
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: dotnet test -c Release
+
+      - name: Publish
+        shell: bash
+        run: >
+          dotnet publish src/ParallelFinder.App -c Release -r win-x64 --self-contained false
+          -p:PublishSingleFile=true -p:DebugType=embedded -p:Version="${GITHUB_REF_NAME#v}" -o publish
+
+      - name: Create release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --tags --force # checkout 不會保留標籤訊息
+          gh release create "$GITHUB_REF_NAME" publish/ParallelFinder.exe \
+            --verify-tag --title "內容搜尋 $GITHUB_REF_NAME" --notes-from-tag

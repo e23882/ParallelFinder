@@ -74,6 +74,12 @@ public static class SearchEngine
     private static IReadOnlyList<SearchHit> SearchFile(
         string path, LineMatcher matcher, SearchOptions options, SearchProgress progress, CancellationToken cancellationToken)
     {
+        if (options.SkipBinaryFiles && BinaryFileTypes.Contains(path))
+        {
+            progress.AddBinarySkipped();
+            return [];
+        }
+
         try
         {
             var result = FileSearcher.Search(path, matcher, options.SkipBinaryFiles, options.MaxHits, cancellationToken);

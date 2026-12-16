@@ -32,6 +32,7 @@ dotnet publish src/ParallelFinder.App -c Release -r win-x64 --self-contained fal
 - 只搜尋原始檔案內容，不解析 docx、xlsx、pdf、zip
 - 不進入 junction / symbolic link 目錄
 - 單一檔案由一個執行緒處理，只搜一個超大檔案時不會因平行而變快
+- 開檔常要數十毫秒（防毒軟體掃描），是搜尋的主要耗時；「略過二進位檔」開啟時，`BinaryFileTypes` 列出的副檔名不開檔直接略過
 - 預覽最多載入符合行前後各 1,000 行，單行最多顯示 5,000 字
 - 介面數字使用 Digital-7 字型（未隨程式附帶），沒有安裝的電腦會改用 Consolas
 - 設定存於 `%LocalAppData%\ParallelFinder\settings.json`

@@ -119,6 +119,18 @@ public sealed class SearchEngineTests : IDisposable
     }
 
     [Fact]
+    public void Known_binary_types_are_skipped_without_opening()
+    {
+        var dll = _temp.Write("a.DLL", "needle");
+        _temp.Write("b.xls", "needle"); // 可能其實是文字，仍要看內容
+        using (File.Open(dll, FileMode.Open, FileAccess.Read, FileShare.None)) // 若嘗試開啟就會出錯
+            Assert.EndsWith("b.xls", Assert.Single(Run(Options("needle"))).FilePath);
+
+        Assert.Equal((1, 0), (_progress.BinaryFilesSkipped, _progress.ErrorCount));
+        Assert.Equal(2, Run(Options("needle") with { SkipBinaryFiles = false }).Count);
+    }
+
+    [Fact]
     public void Binary_files_are_skipped_by_default_and_counted()
     {
         _temp.WriteBytes("a.bin", [0, 1, 2, .. "needle"u8]);

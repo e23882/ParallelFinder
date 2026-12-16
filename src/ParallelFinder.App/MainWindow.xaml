@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:ParallelFinder.App"
         xmlns:core="clr-namespace:ParallelFinder.Core;assembly=ParallelFinder.Core"
-        Title="內容搜尋" Width="1600" Height="960" MinWidth="960" MinHeight="560"
+        Title="內容搜尋" Icon="pack://application:,,,/ParallelFinder;component/App.ico" Width="1600" Height="960" MinWidth="960" MinHeight="560"
         WindowStartupLocation="CenterScreen" FontSize="14" UseLayoutRounding="True"
         PreviewMouseMove="OnMouseMoved" MouseLeave="OnMouseLeft"
         AllowDrop="True" PreviewDragOver="OnDragOver" PreviewDrop="OnDrop">
@@ -37,8 +37,8 @@
             </Grid.RowDefinitions>
 
             <StackPanel Orientation="Horizontal" Margin="24,0" IsHitTestVisible="False">
-                <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="14"
-                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                <Image Source="pack://application:,,,/ParallelFinder;component/App.ico" Width="20" Height="20"
+                       VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
                 <TextBlock Text="內容搜尋" Margin="10,0,0,0" FontWeight="SemiBold" VerticalAlignment="Center" />
             </StackPanel>
 

@@ -36,3 +36,7 @@ dotnet publish src/ParallelFinder.App -c Release -r win-x64 --self-contained fal
 - 預覽最多載入符合行前後各 1,000 行，單行最多顯示 5,000 字
 - 介面數字使用 Digital-7 字型（未隨程式附帶），沒有安裝的電腦會改用 Consolas
 - 設定存於 `%LocalAppData%\ParallelFinder\settings.json`
+
+## 素材來源
+
+應用程式圖示的烏鴉改作自 [Vecteezy.com](https://www.vecteezy.com) 的鳥類圖示集。

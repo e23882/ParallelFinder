@@ -5,12 +5,16 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>ParallelFinder</AssemblyName>
     <RootNamespace>ParallelFinder.App</RootNamespace>
+    <ApplicationIcon>App.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\ParallelFinder.Core\ParallelFinder.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="System.IO" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="App.ico" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AvalonEdit" Version="6.3.1.120" />

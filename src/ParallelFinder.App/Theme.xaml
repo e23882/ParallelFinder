@@ -250,6 +250,15 @@
         </Setter>
     </Style>
 
+    <!-- 檔案標題列的淺綠底色。負邊界抵銷 ResultItem 的內距，讓底色填滿整列；半透明才看得到滑過與選取效果 -->
+    <Style x:Key="FileHeaderBand" TargetType="Border">
+        <Setter Property="Height" Value="26" />
+        <Setter Property="Margin" Value="-14,0,-12,0" />
+        <Setter Property="Padding" Value="14,0,12,0" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="Background" Value="#476EE7B7" />
+    </Style>
+
     <Style x:Key="ResultItem" TargetType="ListBoxItem">
         <!-- 每一列必須等高：高度不一時，WPF 每加入一列就重算全部，結果多時畫面會卡死 -->
         <Setter Property="Height" Value="28" />

@@ -164,20 +164,22 @@
                         <ListBox.Resources>
                             <!-- 檔案：絕對路徑 (數量)。寬度不足時只省略目錄，檔名與數量一定看得到 -->
                             <DataTemplate DataType="{x:Type local:FileHeader}">
-                                <Grid HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="{Binding FilePath}">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding DirectoryPrefix, Mode=OneWay}" TextTrimming="CharacterEllipsis"
-                                               VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding FileName, Mode=OneWay}" FontWeight="SemiBold"
-                                               VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="2" Margin="6,0,0,0" FontFamily="{StaticResource NumberFont}"
-                                               VerticalAlignment="Center" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
-                                               Text="{Binding HitCount, Mode=OneWay, StringFormat=({0})}" />
-                                </Grid>
+                                <Border Style="{StaticResource FileHeaderBand}" ToolTip="{Binding FilePath}">
+                                    <Grid HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding DirectoryPrefix, Mode=OneWay}" TextTrimming="CharacterEllipsis"
+                                                   VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding FileName, Mode=OneWay}" FontWeight="SemiBold"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Margin="6,0,0,0" FontFamily="{StaticResource NumberFont}"
+                                                   VerticalAlignment="Center" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                                   Text="{Binding HitCount, Mode=OneWay, StringFormat=({0})}" />
+                                    </Grid>
+                                </Border>
                             </DataTemplate>
                             <!-- 符合行：行號: 程式碼 -->
                             <DataTemplate DataType="{x:Type core:SearchHit}">

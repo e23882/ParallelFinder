@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ParallelFinder.App/ParallelFinder.App.csproj" />
+    <Project Path="src/ParallelFinder.Core/ParallelFinder.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ParallelFinder.Tests/ParallelFinder.Tests.csproj" />
+  </Folder>
+</Solution>

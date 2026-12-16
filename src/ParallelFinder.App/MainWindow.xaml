@@ -1,0 +1,289 @@
+<Window x:Class="ParallelFinder.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ParallelFinder.App"
+        xmlns:core="clr-namespace:ParallelFinder.Core;assembly=ParallelFinder.Core"
+        Title="內容搜尋" Width="1600" Height="960" MinWidth="960" MinHeight="560"
+        WindowStartupLocation="CenterScreen" FontSize="14" UseLayoutRounding="True"
+        PreviewMouseMove="OnMouseMoved" MouseLeave="OnMouseLeft"
+        AllowDrop="True" PreviewDragOver="OnDragOver" PreviewDrop="OnDrop">
+    <!-- 內容延伸到標題列，視窗按鈕自行繪製（不透明背景會蓋住系統按鈕） -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="44" GlassFrameThickness="-1" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+            <Style x:Key="ClickableResultItem" TargetType="ListBoxItem" BasedOn="{StaticResource ResultItem}">
+                <EventSetter Event="MouseDoubleClick" Handler="OnItemDoubleClick" />
+                <EventSetter Event="PreviewMouseRightButtonDown" Handler="OnItemRightClick" />
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid>
+        <local:TechBackground x:Name="Backdrop" />
+        <Grid x:Name="RootGrid" TextElement.FontFamily="{StaticResource TextFont}"
+              TextElement.Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="48" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="40" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Orientation="Horizontal" Margin="24,0" IsHitTestVisible="False">
+                <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="14"
+                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                <TextBlock Text="內容搜尋" Margin="10,0,0,0" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Button Content="&#xE921;" Style="{StaticResource CaptionButton}" Click="OnMinimizeClick"
+                        ToolTip="最小化" AutomationProperties.Name="最小化" />
+                <Button x:Name="MaximizeButton" Content="&#xE922;" Style="{StaticResource CaptionButton}" Click="OnMaximizeClick"
+                        ToolTip="最大化" AutomationProperties.Name="最大化" />
+                <Button Content="&#xE8BB;" Style="{StaticResource CaptionButton}" Tag="#E81123" Click="OnCloseClick"
+                        ToolTip="關閉" AutomationProperties.Name="關閉" />
+            </StackPanel>
+
+            <!-- 主搜尋框 -->
+            <Border x:Name="SearchCard" Grid.Row="1" Style="{StaticResource Card}" CornerRadius="12" local:Ripple.CornerRadius="12" Margin="20,0,20,12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="64" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="48" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Margin="22,0,11,0">
+                        <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="20" Margin="0,0,16,0" />
+                        <Grid DockPanel.Dock="Right" VerticalAlignment="Center">
+                            <Button x:Name="SearchButton" Content="搜尋" Style="{StaticResource PrimaryButton}" Click="OnSearchClick" />
+                            <Button x:Name="StopButton" Content="停止" Style="{StaticResource PrimaryButton}" Click="OnStopClick"
+                                    Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}" />
+                        </Grid>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,8,0">
+                            <ToggleButton Content="Aa" IsChecked="{Binding CaseSensitive}" Style="{StaticResource InlineToggle}"
+                                          ToolTip="區分大小寫" AutomationProperties.Name="區分大小寫" />
+                            <ToggleButton Content="全字" IsChecked="{Binding WholeWord}" Style="{StaticResource InlineToggle}"
+                                          ToolTip="全字拼寫相符" AutomationProperties.Name="全字拼寫相符" />
+                            <ToggleButton Content=".*" IsChecked="{Binding UseRegex}" Style="{StaticResource InlineToggle}"
+                                          ToolTip="使用正規表示式" AutomationProperties.Name="正規表示式" />
+                        </StackPanel>
+                        <TextBox x:Name="QueryBox" Style="{StaticResource BareTextBox}"
+                                 local:Ripple.IsEnabled="True" local:Ripple.Surface="{Binding ElementName=SearchCard}"
+                                 FontSize="21" Tag="要找什麼內容？"
+                                 AutomationProperties.Name="搜尋內容" KeyDown="OnInputKeyDown"
+                                 Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" />
+                    </DockPanel>
+
+                    <Grid Grid.Row="1" Height="2" Margin="22,0">
+                        <Border Height="1" Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
+                        <ProgressBar IsIndeterminate="{Binding IsSearching}" Height="2" MinHeight="2"
+                                     Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}" />
+                    </Grid>
+
+                    <DockPanel Grid.Row="2" Margin="24,0,11,0">
+                        <TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}" Margin="0,0,18,0" />
+                        <Button DockPanel.Dock="Right" Content="瀏覽…" Style="{StaticResource SubtleButton}" MinWidth="104"
+                                Click="OnBrowseClick" />
+                        <TextBox x:Name="DirectoryBox" Style="{StaticResource BareTextBox}"
+                                 local:Ripple.IsEnabled="True" local:Ripple.Surface="{Binding ElementName=SearchCard}"
+                                 Tag="輸入目錄，或把資料夾拖進視窗"
+                                 AutomationProperties.Name="目錄" KeyDown="OnInputKeyDown"
+                                 Text="{Binding Directory, UpdateSourceTrigger=PropertyChanged}" />
+                    </DockPanel>
+                </Grid>
+            </Border>
+
+            <!-- 篩選 -->
+            <WrapPanel Grid.Row="2" Margin="20,0,12,6">
+                <Border Style="{StaticResource Pill}" ToolTip="以 | 分隔多個類型，例如 *.cs|*.xaml。空白代表所有檔案。">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="搜尋檔案類型" Style="{StaticResource PillLabel}" />
+                        <TextBox x:Name="PatternBox" Style="{StaticResource BareTextBox}" Width="130" Tag="全部"
+                                 AutomationProperties.Name="搜尋檔案類型" KeyDown="OnInputKeyDown"
+                                 Text="{Binding FilePatterns, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Pill}" ToolTip="以 | 分隔多個類型，例如 *.log|*.tmp|*.bak。清空代表不排除。">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="排除檔案" Style="{StaticResource PillLabel}" />
+                        <TextBox x:Name="ExcludeFileBox" Style="{StaticResource BareTextBox}" Width="190" Tag="無"
+                                 AutomationProperties.Name="排除檔案" KeyDown="OnInputKeyDown"
+                                 Text="{Binding ExcludedFiles, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Pill}" ToolTip="以 | 分隔，例如 .git|node_modules|bin|obj">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="排除資料夾" Style="{StaticResource PillLabel}" />
+                        <TextBox x:Name="ExcludeBox" Style="{StaticResource BareTextBox}" Width="170" Tag="無"
+                                 AutomationProperties.Name="排除資料夾" KeyDown="OnInputKeyDown"
+                                 Text="{Binding ExcludedDirectories, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Border>
+                <ToggleButton Content="包含子資料夾" IsChecked="{Binding IncludeSubdirectories}" Style="{StaticResource ChipToggle}" />
+                <ToggleButton Content="略過二進位檔" IsChecked="{Binding SkipBinaryFiles}" Style="{StaticResource ChipToggle}" />
+                <StackPanel Orientation="Horizontal" Margin="8,0,0,8" ToolTip="SSD 建議用預設值；傳統硬碟或網路磁碟可試著調低。">
+                    <TextBlock Text="執行緒" Style="{StaticResource PillLabel}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <ComboBox x:Name="ThreadBox" FontFamily="{StaticResource NumberFont}" MinWidth="76" Height="34" AutomationProperties.Name="執行緒數"
+                              ItemsSource="{Binding ThreadChoices}" SelectedItem="{Binding Threads}" />
+                </StackPanel>
+            </WrapPanel>
+
+            <!-- 結果與預覽 -->
+            <Grid Grid.Row="3" Margin="20,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="7*" MinWidth="420" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="3*" MinWidth="280" />
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource Card}">
+                    <Grid>
+                        <ListBox x:Name="ResultList" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                                 SelectionMode="Extended" Background="Transparent" BorderThickness="0" Padding="0,6"
+                                 AutomationProperties.Name="搜尋結果" ItemContainerStyle="{StaticResource ClickableResultItem}"
+                                 HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                                 VirtualizingPanel.ScrollUnit="Pixel" PreviewKeyDown="OnListPreviewKeyDown">
+                            <ListBox.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="開啟所在目錄" InputGestureText="點兩下 / Enter" Click="OnRevealClick" />
+                                    <MenuItem Header="用 Notepad++ 開啟並跳到該行" InputGestureText="Ctrl+Enter" Click="OnOpenEditorClick" />
+                                    <Separator />
+                                    <MenuItem Header="複製檔案路徑" Click="OnCopyPathClick" />
+                                    <MenuItem Header="複製選取的結果" InputGestureText="Ctrl+C" Click="OnCopyHitsClick" />
+                                </ContextMenu>
+                            </ListBox.ContextMenu>
+                        <ListBox.Resources>
+                            <!-- 檔案：絕對路徑 (數量)。寬度不足時只省略目錄，檔名與數量一定看得到 -->
+                            <DataTemplate DataType="{x:Type local:FileHeader}">
+                                <Grid HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="{Binding FilePath}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding DirectoryPrefix, Mode=OneWay}" TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding FileName, Mode=OneWay}" FontWeight="SemiBold"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2" Margin="6,0,0,0" FontFamily="{StaticResource NumberFont}"
+                                               VerticalAlignment="Center" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                               Text="{Binding HitCount, Mode=OneWay, StringFormat=({0})}" />
+                                </Grid>
+                            </DataTemplate>
+                            <!-- 符合行：行號: 程式碼 -->
+                            <DataTemplate DataType="{x:Type core:SearchHit}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" MinWidth="72" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
+                                               FontFamily="{StaticResource NumberFont}" FontSize="15"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                               Text="{Binding LineNumber, Mode=OneWay, StringFormat={}{0}:}" />
+                                    <TextBlock Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" local:HitText.Hit="{Binding}"
+                                               FontFamily="{StaticResource CodeFont}" FontSize="13"
+                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding LineText}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.Resources>
+                        </ListBox>
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Rows.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="34" HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            <TextBlock Text="符合的內容會列在這裡" Margin="0,14,0,0"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" ToolTip="拖拉可調整左右寬度" />
+                <local:PreviewPane x:Name="PreviewPane" Grid.Column="2"
+                                   RevealRequested="OnRevealClick" OpenEditorRequested="OnOpenEditorClick" />
+            </Grid>
+
+            <DockPanel Grid.Row="4" Margin="26,0,20,0">
+                <Button x:Name="ErrorsButton" FontFamily="{StaticResource NumberFont}" DockPanel.Dock="Right" Click="OnErrorsClick" VerticalAlignment="Center"
+                        Content="{Binding Errors.Count}" ContentStringFormat="{}{0} 個項目無法讀取…">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource SubtleButton}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Errors.Count}" Value="0">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource StatusLabel}" Margin="12,0,0,0"
+                           Text="{Binding Stats.Note}" FontWeight="SemiBold" />
+                <Grid ToolTip="{Binding Status}" Background="Transparent">
+                    <TextBlock x:Name="StatusText" Text="{Binding Status}" TextTrimming="CharacterEllipsis">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource StatusLabel}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Stats}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <StackPanel Orientation="Horizontal" DataContext="{Binding Stats}">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <Border Style="{StaticResource StatusBadge}">
+                            <TextBlock Style="{StaticResource StatusLabel}" HorizontalAlignment="Center" FontWeight="SemiBold"
+                                       Foreground="White" Text="{Binding Headline, Mode=OneWay}" />
+                        </Border>
+                        <TextBlock Style="{StaticResource StatusNumber}" Width="64" Text="{Binding FilesMatched, Mode=OneWay, StringFormat=N0}" />
+                        <TextBlock Style="{StaticResource StatusLabel}" Text="個檔案" />
+                        <TextBlock Style="{StaticResource StatusNumber}" Width="76" Text="{Binding HitsFound, Mode=OneWay, StringFormat=N0}" />
+                        <TextBlock Style="{StaticResource StatusLabel}" Text="行符合" />
+                        <Border Style="{StaticResource StatusDivider}" />
+                        <TextBlock Style="{StaticResource StatusLabel}" Text="已掃描" />
+                        <TextBlock Style="{StaticResource StatusNumber}" Width="92" Text="{Binding FilesScanned, Mode=OneWay, StringFormat=N0}" />
+                        <TextBlock Style="{StaticResource StatusLabel}" Text="個檔案" />
+                        <TextBlock Style="{StaticResource StatusNumber}" Width="96" Text="{Binding MegabytesScanned, Mode=OneWay, StringFormat=N1}" />
+                        <TextBlock Style="{StaticResource StatusLabel}" Text="MB" />
+                        <Border Style="{StaticResource StatusDivider}" />
+                        <TextBlock Style="{StaticResource StatusNumber}" Width="80" Text="{Binding Seconds, Mode=OneWay, StringFormat=N2}" />
+                        <TextBlock Style="{StaticResource StatusLabel}" Text="秒" />
+                        <Border Style="{StaticResource StatusDivider}" />
+                        <TextBlock Style="{StaticResource StatusLabel}" Text="略過" />
+                        <TextBlock Style="{StaticResource StatusNumber}" Width="72" Text="{Binding BinaryFilesSkipped, Mode=OneWay, StringFormat=N0}" />
+                        <TextBlock Style="{StaticResource StatusLabel}" Text="個二進位檔" />
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+        </Grid>
+        <local:RippleLayer />
+    </Grid>
+</Window>
